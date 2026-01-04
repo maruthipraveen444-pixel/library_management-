@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funky Library Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .view-toggle, .search-filter {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 25px;
+        }
+
+        input[type="text"], input[type="number"] {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            min-width: 200px;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .book-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .book-id {
+            font-size: 0.8em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .book-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .book-author {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .book-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .copies {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .book-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 8px 16px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        .edit-btn {
+            background: linear-gradient(45deg, #a8edea, #fed6e3);
+            color: #333;
+        }
+
+        .delete-btn {
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            color: #333;
+        }
+
+        .table-view {
+            display: none;
+        }
+
+        .table-view table {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .table-view th, .table-view td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .table-view th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .close {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.success {
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+        }
+
+        .toast.error {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        }
+
+        .no-books {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            padding: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            input[type="text"], input[type="number"] {
+                min-width: 100%;
+            }
+            
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Funky Library Manager</h1>
+        
+        <div class="controls">
+            <button onclick="openAddModal()">➕ Add New Book</button>
+            <button class="view-toggle" onclick="toggleView()">🔄 Switch to Table</button>
+            <input type="text" id="searchInput" placeholder="🔍 Search books..." oninput="filterBooks()">
+            <select id="filterCategory" onchange="filterBooks()" style="padding: 12px; border-radius: 25px; background: rgba(255,255,255,0.9);">
+                <option value="">All Categories</option>
+                <option value="Programming">Programming</option>
+                <option value="Fiction">Fiction</option>
+                <option value="Science">Science</option>
+                <option value="History">History</option>
+            </select>
+        </div>
+
+        <div id="booksGrid" class="books-grid"></div>
+        <div id="booksTable" class="table-view"></div>
+        <div id="noBooks" class="no-books" style="display: none;">No books found! Add your first book 🎉</div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="bookModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Add New Book</h2>
+            <form id="bookForm">
+                <div class="form-group">
+                    <label>ID:</label>
+                    <input type="text" id="bookId" required>
+                </div>
+                <div class="form-group">
+                    <label>Title:</label>
+                    <input type="text" id="bookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Author:</label>
+                    <input type="text" id="bookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label>Category:</label>
+                    <input type="text" id="bookCategory" required>
+                </div>
+                <div class="form-group">
+                    <label>Published Year:</label>
+                    <input type="number" id="bookYear" min="1000" max="2026" required>
+                </div>
+                <div class="form-group">
+                    <label>Available Copies:</label>
+                    <input type="number" id="bookCopies" min="0" required>
+                </div>
+                <button type="submit" style="width: 100%; margin-top: 20px;">💾 Save Book</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script id="initialBooks" type="application/json">
+    [
+        {"id": "B001", "title": "Clean Code", "author": "Robert C. Martin", "category": "Programming", "publishedYear": 2008, "availableCopies": 5},
+        {"id": "B002", "title": "The Pragmatic Programmer", "author": "Andrew Hunt", "category": "Programming", "publishedYear": 1999, "availableCopies": 3},
+        {"id": "B003", "title": "Dune", "author": "Frank Herbert", "category": "Fiction", "publishedYear": 1965, "availableCopies": 8},
+        {"id": "B004", "title": "Sapiens", "author": "Yuval Noah Harari", "category": "History", "publishedYear": 2011, "availableCopies": 4}
+    ]
+    </script>
+
+    <script>
+        let books = [];
+        let filteredBooks = [];
+        let isTableView = false;
+        let editingBookId = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBooks();
+            renderBooks();
+        });
+
+        function loadBooks() {
+            const saved = localStorage.getItem('libraryBooks');
+            if (saved) {
+                books = JSON.parse(saved);
+            } else {
+                // Load initial data from script tag
+                const initialData = JSON.parse(document.getElementById('initialBooks').textContent);
+                books = initialData;
+                localStorage.setItem('libraryBooks', JSON.stringify(books));
+                showToast('Loaded initial book collection! 📚', 'success');
+            }
+            filteredBooks = [...books];
+        }
+
+        function saveBooks() {
+            localStorage.setItem('libraryBooks', JSON.stringify(books));
+        }
+
+        function renderBooks() {
+            const grid = document.getElementById('booksGrid');
+            const table = document.getElementById('booksTable');
+            const noBooks = document.getElementById('noBooks');
+
+            if (isTableView) {
+                grid.style.display = 'none';
+                table.style.display = 'block';
+                renderTable();
+            } else {
+                grid.style.display = 'grid';
+                table.style.display = 'none';
+                renderCards();
+            }
+
+            noBooks.style.display = filteredBooks.length === 0 ? 'block' : 'none';
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('booksGrid');
+            grid.innerHTML = filteredBooks.map(book => `
+                <div class="book-card">
+                    <div class="book-id">ID: ${book.id}</div>
+                    <div class="book-title">${book.title}</div>
+                    <div class="book-author">${book.author}</div>
+                    <div class="book-details">
+                        <span>📚 ${book.category}</span>
+                        <span class="copies">${book.availableCopies} copies</span>
+                    </div>
+                    <div class="book-details">
+                        <span>📅 ${book.publishedYear}</span>
+                    </div>
+                    <div class="book-actions">
+                        <button class="edit-btn" onclick="editBook('${book.id}')">✏️ Edit</button>
+                        ${book.availableCopies === 0 ? 
+                            '<button class="delete-btn" onclick="deleteBook(\'' + book.id + '\')">🗑️ Delete</button>' : 
+                            ''
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTable() {
+            const table = document.getElementById('booksTable');
+            table.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Year</th>
+                            <th>Copies</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredBooks.map(book => `
+                            <tr>
+                                <td>${book.id}</td>
+                                <td>${book.title}</td>
+                                <td>${book.author}</td>
+                                <td>${book.category}</td>
+                                <td>${book.publishedYear}</td>
+                                <td>${book.availableCopies}</td>
+                                <td>
+                                    <button class="edit-btn" onclick="editBook('${book.id}')">Edit</button>
+                                    ${book.availableCopies === 0 ? 
+                                        '<button class="delete-btn" onclick="deleteBook(\'' + book.id + '\')">Delete</button>' : 
+                                        ''
+                                    }
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Modal operations
+        function openAddModal() {
+            editingBookId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Book';
+            document.getElementById('bookForm').reset();
+            document.getElementById('bookModal').style.display = 'block';
+        }
+
+        function editBook(id) {
+            const book = books.find(b => b.id === id);
+            if (book) {
+                editingBookId = id;
+                document.getElementById('modalTitle').textContent = 'Edit Book';
+                document.getElementById('bookId').value = book.id;
+                document.getElementById('bookTitle').value = book.title;
+                document.getElementById('bookAuthor').value = book.author;
+                document.getElementById('bookCategory').value = book.category;
+                document.getElementById('bookYear').value = book.publishedYear;
+                document.getElementById('bookCopies').value = book.availableCopies;
+                document.getElementById('bookModal').style.display = 'block';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('bookModal').style.display = 'none';
+            document.getElementById('bookForm').reset();
+            editingBookId = null;
+        }
+
+        // Form submission
+        document.getElementById('bookForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('bookId').value.trim();
+            const title = document.getElementById('bookTitle').value.trim();
+            const author = document.getElementById('bookAuthor').value.trim();
+            const category = document.getElementById('bookCategory').value.trim();
+            const year = parseInt(document.getElementById('bookYear').value);
+            const copies = parseInt(document.getElementById('bookCopies').value);
+
+            // Validation
+            if (!id || !title || !author || !category) {
+                showToast('Please fill all fields!', 'error');
+                return;
+            }
+
+            if (copies < 0) {
+                showToast('Copies cannot be negative!', 'error');
+                return;
+            }
+
+            if (year < 1000 || year > 2026 || isNaN(year)) {
+                showToast('Please enter a valid year (1000-2026)!', 'error');
+                return;
+            }
+
+            if (books.find(b => b.id === id) && !editingBookId) {
+                showToast('Book ID already exists!', 'error');
+                return;
+            }
+
+            const bookData = { id, title, author, category, publishedYear: year, availableCopies: copies };
+
+            if (editingBookId) {
+                const index = books.findIndex(b => b.id === editingBookId);
+                books[index] = bookData;
+                showToast('Book updated successfully! ✨', 'success');
+            } else {
+                books.push(bookData);
+                showToast('Book added successfully! 📚', 'success');
+            }
+
+            saveBooks();
+            filteredBooks = [...books];
+            renderBooks();
+            closeModal();
+        });
+
+        function deleteBook(id) {
+            if (confirm('Are you sure you want to delete this book? This action cannot be undone.')) {
+                books = books.filter(b => b.id !== id);
+                filteredBooks = [...books];
+                saveBooks();
+                renderBooks();
+                showToast('Book deleted successfully! 🗑️', 'success');
+            }
+        }
+
+        function toggleView() {
+            isTableView = !isTableView;
+            renderBooks();
+        }
+
+        function filterBooks() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('filterCategory').value;
+
+            filteredBooks = books.filter(book => {
+                const matchesSearch = !searchTerm || 
+                    book.title.toLowerCase().includes(searchTerm) ||
+                    book.author.toLowerCase().includes(searchTerm);
+                
+                const matchesCategory = !categoryFilter || book.category === categoryFilter;
+                
+                return matchesSearch && matchesCategory;
+            });
+
+            renderBooks();
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.transform = 'translateX(0)';
+            
+            setTimeout(() => {
+                toast.style.transform = 'translateX(400px)';
+            }, 3000);
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('bookModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
